@@ -29,6 +29,8 @@ set(CMAKE_AUTOUIC ON)
 
 # set application icon
 if (APPLE)
+    enable_language(OBJCXX)
+    set(CMAKE_OBJCXX_STANDARD 20)
     set(FLAMESHOT_ICONSET ${CMAKE_BINARY_DIR}/flameshot.iconset)
     set(FLAMESHOT_ICNS ${CMAKE_BINARY_DIR}/flameshot.icns)
 
@@ -71,6 +73,13 @@ if (APPLE)
     set_source_files_properties(${APP_ICON_MACOSX} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
 
     add_executable(flameshot MACOSX_BUNDLE main.cpp ${APP_ICON_MACOSX})
+    target_sources(flameshot PRIVATE core/maccapturewindow.mm)
+    target_link_libraries(flameshot "-framework AppKit")
+
+    add_executable(test_macos_capture_window EXCLUDE_FROM_ALL
+        ../tests/macos_capture_window.mm core/maccapturewindow.mm)
+    target_include_directories(test_macos_capture_window PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(test_macos_capture_window PRIVATE Qt6::Widgets "-framework AppKit")
 else ()
     add_executable(flameshot)
 endif ()
